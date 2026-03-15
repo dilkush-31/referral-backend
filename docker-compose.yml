@@ -1,0 +1,34 @@
+version: "3.9"
+
+services:
+
+  mongo:
+    image: mongo:7
+    container_name: reffersync-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+
+  referral-backend:
+    image: referral-backend
+    container_name: referral-backend
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    depends_on:
+      - mongo
+   
+
+  referral-system:
+    image: referral-system
+    container_name: referral-system
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mongo  
+
+volumes:
+  mongo_data:
