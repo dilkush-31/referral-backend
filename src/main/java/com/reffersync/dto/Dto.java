@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 import java.util.List;
-
+         //basically pojo
 public class Dto {
 
     // ── AUTH ──────────────────────────────────────────────
