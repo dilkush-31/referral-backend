@@ -137,27 +137,86 @@ public class ReferralService {
     // ── GET ALL REFERRALS (Admin) ─────────────────────────────────────────────
 
     public Dto.AdminStatsResponse getAllReferrals(String statusFilter) {
+
         List<Referral> referrals;
 
         if (statusFilter != null && !statusFilter.isBlank()) {
             try {
-                Referral.Status status = Referral.Status.valueOf(statusFilter.toUpperCase());
+                Referral.Status status =
+                        Referral.Status.valueOf(statusFilter.toUpperCase());
+
                 referrals = referralRepository.findByStatus(status);
+
             } catch (IllegalArgumentException e) {
                 referrals = referralRepository.findAll();
             }
+
         } else {
             referrals = referralRepository.findAll();
         }
 
+        // ── ANALYTICS CALCULATIONS ─────────────────────────────
+
+        long totalReferrals = referralRepository.count();
+
+        long duplicates = referralRepository.countByIsDuplicate(true);
+
+        long validReferrals = referralRepository.countByIsDuplicate(false);
+
+        long rewardsGranted = referralRepository.countByRewardGranted(true);
+
+        long hired = referralRepository.countByStatus(Referral.Status.HIRED);
+
+
+        // ── PERCENTAGE CALCULATIONS ────────────────────────────
+
+        double duplicateRate = totalReferrals > 0
+                ? (duplicates * 100.0) / totalReferrals
+                : 0.0;
+
+        double validReferralRate = totalReferrals > 0
+                ? (validReferrals * 100.0) / totalReferrals
+                : 0.0;
+
+        double hiringRate = validReferrals > 0
+                ? (hired * 100.0) / validReferrals
+                : 0.0;
+
+
+        // ── BUILD RESPONSE ─────────────────────────────────────
+
         return Dto.AdminStatsResponse.builder()
-                .totalReferrals(referralRepository.count())
-                .underReview(referralRepository.countByStatus(Referral.Status.UNDER_REVIEW))
-                .approved(referralRepository.countByStatus(Referral.Status.APPROVED))
-                .hired(referralRepository.countByStatus(Referral.Status.HIRED))
-                .rejected(referralRepository.countByStatus(Referral.Status.REJECTED))
-                .duplicates(referralRepository.countByStatus(Referral.Status.DUPLICATE))
-                .referrals(referrals.stream().map(this::toResponse).collect(Collectors.toList()))
+                .totalReferrals(totalReferrals)
+                .underReview(
+                        referralRepository.countByStatus(
+                                Referral.Status.UNDER_REVIEW
+                        )
+                )
+                .approved(
+                        referralRepository.countByStatus(
+                                Referral.Status.APPROVED
+                        )
+                )
+                .hired(hired)
+                .rejected(
+                        referralRepository.countByStatus(
+                                Referral.Status.REJECTED
+                        )
+                )
+                .duplicates(duplicates)
+
+                // New analytics fields
+                .validReferrals(validReferrals)
+                .rewardsGranted(rewardsGranted)
+                .duplicateRate(duplicateRate)
+                .validReferralRate(validReferralRate)
+                .hiringRate(hiringRate)
+
+                .referrals(
+                        referrals.stream()
+                                .map(this::toResponse)
+                                .collect(Collectors.toList())
+                )
                 .build();
     }
 

@@ -34,4 +34,10 @@ public interface ReferralRepository extends MongoRepository<Referral, String> {
     long countByReferredByIdAndStatus(String referredById, Referral.Status status);
 
     long countByReferredByIdAndIsDuplicate(String referredById, boolean isDuplicate);
+
+    // Count all duplicate referrals
+    long countByIsDuplicate(boolean isDuplicate);
+
+    // Count referrals where reward was granted
+    long countByRewardGranted(boolean rewardGranted);
 }

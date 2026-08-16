@@ -107,6 +107,16 @@ public class Dto {
         private long hired;
         private long rejected;
         private long duplicates;
+
+        // Analytics metrics
+        private long validReferrals;
+        private long rewardsGranted;
+
+        private double duplicateRate;
+        private double validReferralRate;
+        private double hiringRate;
+
+
         private List<ReferralResponse> referrals;
     }
 
